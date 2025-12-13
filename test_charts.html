@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图表测试</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="optimized_visualization.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .chart-container { 
+            margin: 20px 0; 
+            padding: 20px; 
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            background: #f9f9f9; 
+        }
+        .chart-container h3 { margin-top: 0; color: #333; }
+        .chart-plot { height: 400px; }
+    </style>
+</head>
+<body>
+    <h1>图表渲染测试</h1>
+    
+    <div class="chart-container">
+        <h3>5.1.2 产品销售分析</h3>
+        <div id="chart512" class="chart-plot"></div>
+    </div>
+    
+    <div class="chart-container">
+        <h3>5.1.4 宠物人群分析</h3>
+        <div id="chart514" class="chart-plot"></div>
+    </div>
+    
+    <div class="chart-container">
+        <h3>5.2.2 抖音用户分析</h3>
+        <div id="chart522" class="chart-plot"></div>
+    </div>
+    
+    <div class="chart-container">
+        <h3>5.3.3 气象数据分析</h3>
+        <div id="chart533" class="chart-plot"></div>
+    </div>
+    
+    <div class="chart-container">
+        <h3>5.4.4 汽车销售分析</h3>
+        <div id="chart544" class="chart-plot"></div>
+    </div>
+    
+    <script>
+        // 测试初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('开始测试图表...');
+            
+            setTimeout(function() {
+                if (typeof Plotly !== 'undefined') {
+                    console.log('Plotly已加载');
+                    // 手动触发图表创建
+                    if (typeof createAllCharts === 'function') {
+                        createAllCharts();
+                    } else {
+                        console.error('createAllCharts函数不存在');
+                    }
+                } else {
+                    console.error('Plotly未加载');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

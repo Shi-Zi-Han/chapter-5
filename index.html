@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- Essential Meta Tags -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Python数据可视化 - 基于第5章Matplotlib子图实例的专业级交互实现">
+    <meta name="keywords" content="Python, 数据可视化, Matplotlib, 交互式图表, Plotly, 数据分析">
+    <meta name="author" content="Data Visualization Team">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#3182ce">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Python数据可视化 - 优化交互式图表展示">
+    <meta property="og:description" content="基于第5章Matplotlib子图实例的专业级交互实现">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="">
+    
+    <!-- Performance & Loading Optimization -->
+    <link rel="preconnect" href="https://cdn.plot.ly">
+    <link rel="dns-prefetch" href="https://cdn.plot.ly">
+    
+    <title>Python数据可视化 - 优化交互式图表展示</title>
+    
+    <!-- External Resources with Optimized Loading -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js" defer></script>
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-color: #1a202c;
+            --secondary-color: #3182ce;
+            --accent-color: #d69e2e;
+            --success-color: #38a169;
+            --warning-color: #ed8936;
+            --error-color: #e53e3e;
+            --light-bg: #f7fafc;
+            --dark-bg: #2d3748;
+            --border-color: #e2e8f0;
+            --chart-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --hover-lift: translateY(-3px);
+            --border-radius: 12px;
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--primary-color);
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* Header Styles */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px) saturate(180%);
+            padding: 2rem 0;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.75rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--dark-bg);
+            opacity: 0.8;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Chart Sections */
+        .chart-section {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            box-shadow: var(--chart-shadow);
+            margin-bottom: 3rem;
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .chart-section:hover {
+            transform: var(--hover-lift);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+            border-color: rgba(49, 130, 206, 0.2);
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            color: white;
+            padding: 2rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Chart Content Layout */
+        .chart-content {
+            display: flex;
+            gap: 2rem;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .chart-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .chart-container .plotly {
+            position: relative !important;
+            width: 100% !important;
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        .chart-container .js-plotly-plot {
+            position: relative !important;
+            width: 100% !important;
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        .chart-container .plotly .modebar {
+            z-index: 100 !important;
+        }
+
+        .chart-container svg {
+            position: relative !important;
+            width: 100% !important;
+            height: 100% !important;
+            display: block !important;
+        }
+
+        .chart-container .subplot {
+            position: relative !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            width: 280px;
+            background: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+            padding: 1.75rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        .control-group {
+            margin-bottom: 2rem;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .control-label i {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.8rem;
+        }
+
+        .control-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .control-btn {
+            padding: 0.625rem 1.125rem;
+            border: 2px solid var(--border-color);
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.875rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease;
+            z-index: 0;
+        }
+
+        .control-btn:hover {
+            border-color: var(--secondary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(49, 130, 206, 0.3);
+        }
+
+        .control-btn:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .control-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .control-btn.active {
+            background: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+            box-shadow: 0 4px 12px rgba(49, 130, 206, 0.25);
+        }
+
+        /* Switch Component */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-right: 8px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+        }
+
+        input:checked + .slider {
+            background-color: var(--secondary-color);
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px var(--secondary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .slider.round {
+            border-radius: 24px;
+        }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+
+        .switch-label {
+            font-size: 0.9rem;
+            color: var(--dark-bg);
+            font-weight: 500;
+        }
+
+        /* Operation Guide */
+        .operation-guide {
+            position: fixed;
+            top: 50%;
+            right: 2rem;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: var(--chart-shadow);
+            padding: 1.75rem;
+            width: 270px;
+            z-index: 999;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .operation-guide:hover {
+            transform: translateY(-50%) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .guide-header {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .guide-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .guide-item:hover {
+            background: var(--light-bg);
+        }
+
+        .guide-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .guide-text {
+            font-size: 0.85rem;
+            color: var(--dark-bg);
+            line-height: 1.3;
+        }
+
+        /* Analysis Section */
+        .analysis-section {
+            background: linear-gradient(135deg, #f8f9fa, #e3f2fd);
+            padding: 2rem;
+            border-top: 3px solid var(--secondary-color);
+        }
+
+        .analysis-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .analysis-content {
+            color: var(--dark-bg);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .analysis-point {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid var(--secondary-color);
+            transition: var(--transition);
+        }
+
+        .analysis-point:hover {
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .analysis-point:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Chart Container Height Optimization */
+        .chart-container.main-chart {
+            min-height: 600px !important;
+        }
+        
+        .chart-container.with-subplots {
+            min-height: 800px !important;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-radius: var(--border-radius);
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--light-bg);
+            border-top: 3px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Chart Toolbar */
+        .chart-toolbar {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 50;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .toolbar-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            transition: var(--transition);
+            font-size: 0.9rem;
+            color: var(--dark-bg);
+        }
+
+        .toolbar-btn:hover {
+            background: var(--secondary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        /* State Management Panel */
+        .state-management-panel {
+            position: fixed;
+            top: 100px;
+            left: 2rem;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: var(--chart-shadow);
+            padding: 1.75rem;
+            width: 300px;
+            z-index: 998;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .state-management-panel:hover {
+            transform: scale(1.01);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .state-header {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .state-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .state-btn {
+            padding: 0.875rem 1.25rem;
+            border: none;
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.025em;
+        }
+
+        .state-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .state-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(49, 130, 206, 0.35);
+        }
+
+        .state-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light-bg);
+            color: var(--dark-bg);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        /* Data Editor Table */
+        .data-editor-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+
+        .data-editor-table th,
+        .data-editor-table td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .data-editor-table th {
+            background: var(--secondary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .data-editor-table input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .data-editor-table input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Color Picker */
+        .color-picker-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .color-picker-group h4 {
+            margin-bottom: 0.75rem;
+            color: var(--primary-color);
+            font-size: 1rem;
+        }
+
+        .color-picker-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            padding: 0.75rem;
+            background: var(--light-bg);
+            border-radius: 8px;
+        }
+
+        .color-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .color-preview:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .color-input {
+            width: 80px;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .color-label {
+            flex: 1;
+            font-weight: 500;
+            color: var(--dark-bg);
+        }
+
+        /* Performance Optimizations */
+        .chart-section,
+        .controls-panel,
+        .state-management-panel,
+        .operation-guide {
+            will-change: transform;
+            backface-visibility: hidden;
+            perspective: 1000px;
+        }
+
+        .chart-section:hover,
+        .control-btn:hover,
+        .state-btn:hover,
+        .toolbar-btn:hover,
+        .operation-guide:hover,
+        .state-management-panel:hover {
+            will-change: transform, box-shadow;
+            transform: translateZ(0);
+        }
+
+        /* Smooth Scrolling */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1920px) {
+            .container {
+                max-width: 1400px;
+            }
+        }
+
+        @media (max-width: 1600px) {
+            .container {
+                max-width: 1200px;
+            }
+            
+            .operation-guide {
+                width: 240px;
+                right: 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .state-management-panel {
+                width: 280px;
+                left: 1rem;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .header {
+                padding: 1.5rem 0;
+            }
+            
+            .header h1 {
+                font-size: 2.25rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .container {
+                max-width: 960px;
+                padding: 1.5rem;
+            }
+            
+            .operation-guide {
+                position: relative;
+                top: auto;
+                right: auto;
+                transform: none;
+                width: 100%;
+                max-width: 600px;
+                margin: 0 auto 2rem auto;
+                order: -1;
+            }
+            
+            .state-management-panel {
+                position: relative;
+                top: auto;
+                left: auto;
+                width: 100%;
+                max-width: 600px;
+                margin: 0 auto 2rem auto;
+                order: -2;
+            }
+            
+            .chart-content {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            .controls-panel {
+                width: 100%;
+                padding: 1.5rem;
+            }
+            
+            .chart-container {
+                height: 450px;
+            }
+            
+            .control-options {
+                gap: 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1.25rem 0;
+            }
+            
+            .header h1 {
+                font-size: 1.75rem;
+                letter-spacing: -0.01em;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .section-header {
+                padding: 1.25rem 1.5rem;
+            }
+            
+            .section-title {
+                font-size: 1.15rem;
+                line-height: 1.3;
+            }
+            
+            .section-subtitle {
+                font-size: 0.85rem;
+            }
+            
+            .chart-content {
+                flex-direction: column;
+                gap: 1.25rem;
+                padding: 1rem;
+            }
+            
+            .controls-panel {
+                width: 100%;
+                padding: 1.25rem;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+            
+            .control-options {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .control-btn {
+                width: 100%;
+                text-align: center;
+                padding: 0.75rem 1rem;
+                border-radius: 16px;
+            }
+            
+            .control-label {
+                font-size: 0.95rem;
+                margin-bottom: 0.75rem;
+            }
+            
+            .analysis-section {
+                padding: 1.5rem;
+            }
+            
+            .analysis-title {
+                font-size: 1rem;
+            }
+            
+            .analysis-point {
+                font-size: 0.9rem;
+                padding: 0.875rem;
+            }
+            
+            .operation-guide,
+            .state-management-panel {
+                border-radius: 16px;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 90vh;
+                margin: 1rem;
+            }
+
+            .modal-header {
+                padding: 1rem;
+            }
+
+            .modal-body {
+                padding: 1rem;
+            }
+
+            .modal-footer {
+                padding: 1rem;
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+
+            .btn:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            
+            .container {
+                padding: 0.5rem;
+            }
+            
+            .chart-content {
+                flex-direction: column;
+                gap: 0.5rem;
+                padding: 0.5rem;
+            }
+            
+            .controls-panel {
+                width: 100%;
+                padding: 0.75rem;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+            
+            .section-title {
+                font-size: 1.1rem;
+            }
+            
+            .control-label {
+                font-size: 0.9rem;
+            }
+            
+            .control-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.85rem;
+            }
+            
+            .analysis-point {
+                padding: 0.75rem;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .header h1 {
+                font-size: 1.1rem;
+            }
+            
+            .chart-content {
+                gap: 0.25rem;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
+            
+            .controls-panel {
+                padding: 0.5rem;
+            }
+            
+            .control-group {
+                margin-bottom: 0.75rem;
+            }
+            
+            .control-options {
+                gap: 0.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" role="banner">
+        <div class="header-content">
+            <h1>Python数据可视化 - 优化交互式图表展示</h1>
+            <p>基于第5章Matplotlib子图实例的专业级交互实现</p>
+        </div>
+    </header>
+
+    <!-- State Management Panel -->
+    <aside class="state-management-panel" role="complementary" aria-label="状态管理控制面板">
+        <div class="state-header">
+            <h3>📊 状态管理</h3>
+        </div>
+        <div class="state-controls">
+            <button class="state-btn" onclick="exportAllStates()" aria-label="导出所有图表状态">导出所有状态</button>
+            <button class="state-btn" onclick="importAllStates()" aria-label="导入图表状态">导入状态</button>
+            <button class="state-btn" onclick="clearAllStates()" aria-label="清除所有图表状态">清除所有状态</button>
+            <button class="state-btn" onclick="resetAllCharts()" aria-label="重置所有图表到初始状态">重置所有图表</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="container" role="main">
+        
+        <!-- Section 5.1.2: 产品销售分析 -->
+        <section class="chart-section" id="section-512" aria-labelledby="title-512">
+            <header class="section-header">
+                <h2 class="section-title" id="title-512">5.1.2 实例1：某工厂产品A与产品B去年的销售额分析</h2>
+                <p class="section-subtitle">展示两种产品12个月的销售额对比及占比分布，支持多维度数据筛选</p>
+            </header>
+            
+            <div class="chart-content">
+                <div class="chart-wrapper">
+                    <div class="chart-container">
+                        <div class="loading-overlay" id="loading-512" aria-hidden="true">
+                            <div class="loading-spinner" aria-label="加载中"></div>
+                        </div>
+                        <div class="chart-toolbar" role="toolbar" aria-label="图表工具栏">
+                            <button class="toolbar-btn" onclick="resetChart('chart512')" title="重置视图" aria-label="重置图表视图">🔄</button>
+                            <button class="toolbar-btn" onclick="downloadChart('chart512')" title="下载图表" aria-label="下载图表文件">💾</button>
+                            <button class="toolbar-btn" onclick="toggleFullscreen('chart512')" title="全屏查看" aria-label="全屏查看图表">🔳</button>
+                        </div>
+                        <div id="chart512" role="img" aria-label="产品销售额分析图表"></div>
+                    </div>
+                </div>
+                
+                <aside class="controls-panel" role="complementary" aria-label="图表控制面板">
+                    <!-- 数据筛选控件 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">📅</span>月份筛选
+                        </div>
+                        <div class="control-options" role="group" aria-label="月份筛选选项">
+                            <button class="control-btn active" onclick="toggleMonthRange('all', '512')" aria-pressed="true"><span>全年</span></button>
+                            <button class="control-btn" onclick="toggleMonthRange('q1', '512')" aria-pressed="false"><span>Q1(1-3月)</span></button>
+                            <button class="control-btn" onclick="toggleMonthRange('q2', '512')" aria-pressed="false"><span>Q2(4-6月)</span></button>
+                            <button class="control-btn" onclick="toggleMonthRange('q3', '512')" aria-pressed="false"><span>Q3(7-9月)</span></button>
+                            <button class="control-btn" onclick="toggleMonthRange('q4', '512')" aria-pressed="false"><span>Q4(10-12月)</span></button>
+                        </div>
+                    </div>
+                    
+                    <!-- 数据修改选项 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">📝</span>数据修改
+                        </div>
+                        <div class="control-options" role="group" aria-label="数据修改选项">
+                            <button class="control-btn" onclick="openDataEditor('512')" aria-label="打开数据编辑器">编辑数据</button>
+                            <button class="control-btn" onclick="resetData('512')" aria-label="重置数据到初始值">重置数据</button>
+                            <button class="control-btn" onclick="randomizeData('512')" aria-label="生成随机测试数据">随机数据</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 颜色自定义设置 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🎨</span>颜色设置
+                        </div>
+                        <div class="control-options" role="group" aria-label="颜色设置选项">
+                            <button class="control-btn" onclick="openColorPicker('512')" aria-label="打开颜色选择器">自定义颜色</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 子图显示控制 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">👁️</span>子图显示
+                        </div>
+                        <div class="control-options">
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSubplots512" onchange="toggleSubplots('512', this.checked)" aria-describedby="subplot-label-512">
+                                <span class="slider round"></span>
+                            </label>
+                            <span class="switch-label" id="subplot-label-512">显示子图</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 图表配置参数调整 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">⚙️</span>图表配置
+                        </div>
+                        <div class="control-options" role="group" aria-label="图表配置选项">
+                            <button class="control-btn" onclick="toggleGrid('512')" aria-label="切换网格线显示">网格线</button>
+                            <button class="control-btn" onclick="toggleLegend('512')" aria-label="调整图例位置">图例位置</button>
+                            <button class="control-btn" onclick="toggleAnimation('512')" aria-label="切换动画效果">动画效果</button>
+                            <button class="control-btn" onclick="exportChart('512')" aria-label="导出图表数据">导出数据</button>
+                            <button class="control-btn" onclick="clearChartState('512')" aria-label="清除图表状态">清除状态</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            
+            <div class="analysis-section" role="region" aria-labelledby="analysis-512">
+                <h3 class="analysis-title" id="analysis-512">
+                    📈 分析结论
+                </h3>
+                <div class="analysis-content">
+                    <div class="analysis-point">
+                        <strong>趋势分析：</strong>产品A在夏季(6-8月)表现最佳，7月达到峰值39亿元；产品B在春季(3-5月)表现较好，3月达到39亿元。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>季节性特征：</strong>两种产品都呈现明显的季节性波动，产品A夏季销量突出，产品B春季销售表现强劲，反映了不同的市场需求模式。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>竞争态势：</strong>在部分月份(3月、4月、5月、10月)产品B超过产品A，表明在特定时期存在较强的竞争优势。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5.1.4: 宠物人群比例分析 -->
+        <section class="chart-section" id="section-514" aria-labelledby="title-514">
+            <header class="section-header">
+                <h2 class="section-title" id="title-514">5.1.4 实例2：部分国家养猫与养狗人群比例分析</h2>
+                <p class="section-subtitle">对比12个国家的宠物拥有情况，支持多维度排序和筛选</p>
+            </header>
+            
+            <div class="chart-content">
+                <div class="chart-wrapper">
+                    <div class="chart-container">
+                        <div class="loading-overlay" id="loading-514" aria-hidden="true">
+                            <div class="loading-spinner" aria-label="加载中"></div>
+                        </div>
+                        <div class="chart-toolbar" role="toolbar" aria-label="图表工具栏">
+                            <button class="toolbar-btn" onclick="resetChart('chart514')" title="重置视图" aria-label="重置图表视图">🔄</button>
+                            <button class="toolbar-btn" onclick="downloadChart('chart514')" title="下载图表" aria-label="下载图表文件">💾</button>
+                            <button class="toolbar-btn" onclick="toggleFullscreen('chart514')" title="全屏查看" aria-label="全屏查看图表">🔳</button>
+                        </div>
+                        <div id="chart514" role="img" aria-label="宠物人群比例分析图表"></div>
+                    </div>
+                </div>
+                
+                <aside class="controls-panel" role="complementary" aria-label="图表控制面板">
+                    <!-- 数据筛选控件 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🐱🐶</span>宠物类型
+                        </div>
+                        <div class="control-options" role="group" aria-label="宠物类型筛选">
+                            <button class="control-btn active" onclick="togglePetType('both', '514')" aria-pressed="true">全部显示</button>
+                            <button class="control-btn" onclick="togglePetType('cats', '514')" aria-pressed="false">仅猫咪</button>
+                            <button class="control-btn" onclick="togglePetType('dogs', '514')" aria-pressed="false">仅狗狗</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🌍</span>排序方式
+                        </div>
+                        <div class="control-options" role="group" aria-label="数据排序方式">
+                            <button class="control-btn active" onclick="toggleSortOrder('original', '514')" aria-pressed="true">原始顺序</button>
+                            <button class="control-btn" onclick="toggleSortOrder('cats-desc', '514')" aria-pressed="false">猫咪比例降序</button>
+                            <button class="control-btn" onclick="toggleSortOrder('dogs-desc', '514')" aria-pressed="false">狗狗比例降序</button>
+                            <button class="control-btn" onclick="toggleSortOrder('difference', '514')" aria-pressed="false">差异排序</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 数据修改选项 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">📝</span>数据修改
+                        </div>
+                        <div class="control-options" role="group" aria-label="数据修改选项">
+                            <button class="control-btn" onclick="openDataEditor('514')" aria-label="打开数据编辑器">编辑数据</button>
+                            <button class="control-btn" onclick="resetData('514')" aria-label="重置数据到初始值">重置数据</button>
+                            <button class="control-btn" onclick="randomizeData('514')" aria-label="生成随机测试数据">随机数据</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 颜色自定义设置 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🎨</span>颜色设置
+                        </div>
+                        <div class="control-options" role="group" aria-label="颜色设置选项">
+                            <button class="control-btn" onclick="openColorPicker('514')" aria-label="打开颜色选择器">自定义颜色</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 子图显示控制 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">👁️</span>子图显示
+                        </div>
+                        <div class="control-options">
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSubplots514" onchange="toggleSubplots('514', this.checked)" aria-describedby="subplot-label-514">
+                                <span class="slider round"></span>
+                            </label>
+                            <span class="switch-label" id="subplot-label-514">显示子图</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 图表配置参数调整 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">⚙️</span>图表配置
+                        </div>
+                        <div class="control-options" role="group" aria-label="图表配置选项">
+                            <button class="control-btn" onclick="toggleGrid('514')" aria-label="切换网格线显示">网格线</button>
+                            <button class="control-btn" onclick="toggleLegend('514')" aria-label="调整图例位置">图例位置</button>
+                            <button class="control-btn" onclick="toggleValues('514')" aria-label="切换数值标签显示">数值标签</button>
+                            <button class="control-btn" onclick="exportChart('514')" aria-label="导出图表数据">导出数据</button>
+                            <button class="control-btn" onclick="clearChartState('514')" aria-label="清除图表状态">清除状态</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            
+            <div class="analysis-section" role="region" aria-labelledby="analysis-514">
+                <h3 class="analysis-title" id="analysis-514">
+                    📊 分析结论
+                </h3>
+                <div class="analysis-content">
+                    <div class="analysis-point">
+                        <strong>地区差异：</strong>俄罗斯养猫比例最高(57%)，墨西哥养狗比例最高(64%)，反映了不同文化和生活方式的影响。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>宠物偏好：</strong>大多数国家的养狗比例高于养猫比例，只有韩国和俄罗斯例外，可能与居住环境和宠物饲养成本相关。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>市场潜力：</strong>日本、韩国等亚洲国家的宠物拥有比例相对较低，可能存在较大的市场发展空间。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5.2.2: 抖音用户分析 -->
+        <section class="chart-section" id="section-522" aria-labelledby="title-522">
+            <header class="section-header">
+                <h2 class="section-title" id="title-522">5.2.2 实例3：2017年与2018年抖音用户分析</h2>
+                <p class="section-subtitle">用户地区分布及增长倍数分析，展示平台快速发展态势</p>
+            </header>
+            
+            <div class="chart-content">
+                <div class="chart-wrapper">
+                    <div class="chart-container">
+                        <div class="loading-overlay" id="loading-522" aria-hidden="true">
+                            <div class="loading-spinner" aria-label="加载中"></div>
+                        </div>
+                        <div class="chart-toolbar" role="toolbar" aria-label="图表工具栏">
+                            <button class="toolbar-btn" onclick="resetChart('chart522')" title="重置视图" aria-label="重置图表视图">🔄</button>
+                            <button class="toolbar-btn" onclick="downloadChart('chart522')" title="下载图表" aria-label="下载图表文件">💾</button>
+                            <button class="toolbar-btn" onclick="toggleFullscreen('chart522')" title="全屏查看" aria-label="全屏查看图表">🔳</button>
+                        </div>
+                        <div id="chart522" role="img" aria-label="抖音用户分析图表"></div>
+                    </div>
+                </div>
+                
+                <aside class="controls-panel" role="complementary" aria-label="图表控制面板">
+                    <!-- 数据筛选控件 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">📆</span>年份选择
+                        </div>
+                        <div class="control-options" role="group" aria-label="年份筛选选项">
+                            <button class="control-btn active" onclick="toggleYear('both', '522')" aria-pressed="true">2017&2018对比</button>
+                            <button class="control-btn" onclick="toggleYear('2017', '522')" aria-pressed="false">仅2017年</button>
+                            <button class="control-btn" onclick="toggleYear('2018', '522')" aria-pressed="false">仅2018年</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🏙️</span>地区筛选
+                        </div>
+                        <div class="control-options" role="group" aria-label="地区筛选选项">
+                            <button class="control-btn active" onclick="toggleRegionAll('522')" aria-pressed="true">全部地区</button>
+                            <button class="control-btn" onclick="toggleRegion('tier1', '522')" aria-pressed="false">一二线城市</button>
+                            <button class="control-btn" onclick="toggleRegion('tier3', '522')" aria-pressed="false">三四线城市</button>
+                            <button class="control-btn" onclick="toggleRegion('other', '522')" aria-pressed="false">其他地区</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 数据修改选项 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">📝</span>数据修改
+                        </div>
+                        <div class="control-options" role="group" aria-label="数据修改选项">
+                            <button class="control-btn" onclick="openDataEditor('522')" aria-label="打开数据编辑器">编辑数据</button>
+                            <button class="control-btn" onclick="resetData('522')" aria-label="重置数据到初始值">重置数据</button>
+                            <button class="control-btn" onclick="simulateGrowth('522')" aria-label="模拟用户增长">模拟增长</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 颜色自定义设置 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🎨</span>颜色设置
+                        </div>
+                        <div class="control-options" role="group" aria-label="颜色设置选项">
+                            <button class="control-btn" onclick="openColorPicker('522')" aria-label="打开颜色选择器">自定义颜色</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 子图显示控制 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">👁️</span>子图显示
+                        </div>
+                        <div class="control-options">
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSubplots522" onchange="toggleSubplots('522', this.checked)" aria-describedby="subplot-label-522">
+                                <span class="slider round"></span>
+                            </label>
+                            <span class="switch-label" id="subplot-label-522">显示子图</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 图表配置参数调整 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">⚙️</span>图表配置
+                        </div>
+                        <div class="control-options" role="group" aria-label="图表配置选项">
+                            <button class="control-btn active" onclick="toggleGrowthChart('true', '522')" aria-pressed="true">显示增长倍数</button>
+                            <button class="control-btn active" onclick="toggleDistribution('true', '522')" aria-pressed="true">显示地区分布</button>
+                            <button class="control-btn" onclick="toggleBaseline('true', '522')" aria-label="切换基准线显示">显示基准线</button>
+                            <button class="control-btn" onclick="exportChart('522')" aria-label="导出图表数据">导出数据</button>
+                            <button class="control-btn" onclick="clearChartState('522')" aria-label="清除图表状态">清除状态</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            
+            <div class="analysis-section" role="region" aria-labelledby="analysis-522">
+                <h3 class="analysis-title" id="analysis-522">
+                    📊 分析结论
+                </h3>
+                <div class="analysis-content">
+                    <div class="analysis-point">
+                        <strong>增长态势：</strong>四线及以外城市增长倍数最高(132倍)，表明抖音在下沉市场具有巨大潜力。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>用户结构：</strong>从2017年到2018年，用户分布向三四线城市倾斜，显示平台用户群体的快速扩张。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>发展趋势：</strong>三线城市成为增长主力军(99倍)，超过一线和二线城市，反映了中国移动互联网的普及趋势。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5.3.3: 气象数据关系 -->
+        <section class="chart-section" id="section-533" aria-labelledby="title-533">
+            <header class="section-header">
+                <h2 class="section-title" id="title-533">5.3.3 实例4：某地区全年平均气温与降水量、蒸发量的关系</h2>
+                <p class="section-subtitle">气象数据的多维度展示与分析，揭示季节性变化规律</p>
+            </header>
+            
+            <div class="chart-content">
+                <div class="chart-wrapper">
+                    <div class="chart-container">
+                        <div class="loading-overlay" id="loading-533" aria-hidden="true">
+                            <div class="loading-spinner" aria-label="加载中"></div>
+                        </div>
+                        <div class="chart-toolbar" role="toolbar" aria-label="图表工具栏">
+                            <button class="toolbar-btn" onclick="resetChart('chart533')" title="重置视图" aria-label="重置图表视图">🔄</button>
+                            <button class="toolbar-btn" onclick="downloadChart('chart533')" title="下载图表" aria-label="下载图表文件">💾</button>
+                            <button class="toolbar-btn" onclick="toggleFullscreen('chart533')" title="全屏查看" aria-label="全屏查看图表">🔳</button>
+                        </div>
+                        <div id="chart533" role="img" aria-label="气象数据关系图表"></div>
+                    </div>
+                </div>
+                
+                <aside class="controls-panel" role="complementary" aria-label="图表控制面板">
+                    <!-- 数据筛选控件 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🌤️</span>季节筛选
+                        </div>
+                        <div class="control-options" role="group" aria-label="季节筛选选项">
+                            <button class="control-btn active" onclick="toggleSeason('all', '533')" aria-pressed="true">全年</button>
+                            <button class="control-btn" onclick="toggleSeason('spring', '533')" aria-pressed="false">春季(3-5月)</button>
+                            <button class="control-btn" onclick="toggleSeason('summer', '533')" aria-pressed="false">夏季(6-8月)</button>
+                            <button class="control-btn" onclick="toggleSeason('autumn', '533')" aria-pressed="false">秋季(9-11月)</button>
+                            <button class="control-btn" onclick="toggleSeason('winter', '533')" aria-pressed="false">冬季(12-2月)</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">💧</span>数据类型
+                        </div>
+                        <div class="control-options" role="group" aria-label="数据类型筛选">
+                            <button class="control-btn active" onclick="toggleWeatherData('all', '533')" aria-pressed="true">全部数据</button>
+                            <button class="control-btn" onclick="toggleWeatherData('temp', '533')" aria-pressed="false">仅气温</button>
+                            <button class="control-btn" onclick="toggleWeatherData('precipitation', '533')" aria-pressed="false">仅降水量</button>
+                            <button class="control-btn" onclick="toggleWeatherData('evaporation', '533')" aria-pressed="false">仅蒸发量</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 数据修改选项 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">📝</span>数据修改
+                        </div>
+                        <div class="control-options" role="group" aria-label="数据修改选项">
+                            <button class="control-btn" onclick="openDataEditor('533')" aria-label="打开数据编辑器">编辑数据</button>
+                            <button class="control-btn" onclick="resetData('533')" aria-label="重置数据到初始值">重置数据</button>
+                            <button class="control-btn" onclick="weatherForecast('533')" aria-label="生成天气预报">天气预报</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 颜色自定义设置 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🎨</span>颜色设置
+                        </div>
+                        <div class="control-options" role="group" aria-label="颜色设置选项">
+                            <button class="control-btn" onclick="openColorPicker('533')" aria-label="打开颜色选择器">自定义颜色</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 子图显示控制 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">👁️</span>子图显示
+                        </div>
+                        <div class="control-options">
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSubplots533" onchange="toggleSubplots('533', this.checked)" aria-describedby="subplot-label-533">
+                                <span class="slider round"></span>
+                            </label>
+                            <span class="switch-label" id="subplot-label-533">显示子图</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 图表配置参数调整 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">⚙️</span>图表配置
+                        </div>
+                        <div class="control-options" role="group" aria-label="图表配置选项">
+                            <button class="control-btn" onclick="toggleGrid('533')" aria-label="切换网格线显示">网格线</button>
+                            <button class="control-btn" onclick="toggleLegend('533')" aria-label="调整图例位置">图例位置</button>
+                            <button class="control-btn" onclick="toggleScale('533')" aria-label="切换坐标轴比例">坐标轴比例</button>
+                            <button class="control-btn" onclick="exportChart('533')" aria-label="导出图表数据">导出数据</button>
+                            <button class="control-btn" onclick="clearChartState('533')" aria-label="清除图表状态">清除状态</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            
+            <div class="analysis-section" role="region" aria-labelledby="analysis-533">
+                <h3 class="analysis-title" id="analysis-533">
+                    ☀️ 分析结论
+                </h3>
+                <div class="analysis-content">
+                    <div class="analysis-point">
+                        <strong>温度变化：</strong>8月达到最高温33.4°C，1月最低温2.0°C，典型的温带季风气候特征，年温差达31.4°C。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>降水特征：</strong>7-8月为雨季，降水量峰值182.2ml，冬季降水稀少，与东亚季风气候模式相符。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>蒸发规律：</strong>蒸发量与温度、降水量呈正相关，夏季蒸发量远超其他季节，体现了水分循环的季节性变化。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5.4.4: 汽车销售情况 -->
+        <section class="chart-section" id="section-544" aria-labelledby="title-544">
+            <header class="section-header">
+                <h2 class="section-title" id="title-544">5.4.4 实例5：2018年上半年某品牌汽车销售情况</h2>
+                <p class="section-subtitle">月度销售额和分公司销量综合分析，展示区域市场表现</p>
+            </header>
+            
+            <div class="chart-content">
+                <div class="chart-wrapper">
+                    <div class="chart-container">
+                        <div class="loading-overlay" id="loading-544" aria-hidden="true">
+                            <div class="loading-spinner" aria-label="加载中"></div>
+                        </div>
+                        <div class="chart-toolbar" role="toolbar" aria-label="图表工具栏">
+                            <button class="toolbar-btn" onclick="resetChart('chart544')" title="重置视图" aria-label="重置图表视图">🔄</button>
+                            <button class="toolbar-btn" onclick="downloadChart('chart544')" title="下载图表" aria-label="下载图表文件">💾</button>
+                            <button class="toolbar-btn" onclick="toggleFullscreen('chart544')" title="全屏查看" aria-label="全屏查看图表">🔳</button>
+                        </div>
+                        <div id="chart544" role="img" aria-label="汽车销售情况图表"></div>
+                    </div>
+                </div>
+                
+                <aside class="controls-panel" role="complementary" aria-label="图表控制面板">
+                    <!-- 数据筛选控件 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🗓️</span>月份筛选
+                        </div>
+                        <div class="control-options" role="group" aria-label="月份筛选选项">
+                            <button class="control-btn active" onclick="toggleMonth('all', '544')" aria-pressed="true">全部月份</button>
+                            <button class="control-btn" onclick="toggleMonth('q1', '544')" aria-pressed="false">Q1(1-3月)</button>
+                            <button class="control-btn" onclick="toggleMonth('q2', '544')" aria-pressed="false">Q2(4-6月)</button>
+                            <button class="control-btn" onclick="toggleMonth('single', '544')" aria-pressed="false">单月选择</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🏢</span>地区筛选
+                        </div>
+                        <div class="control-options" role="group" aria-label="地区筛选选项">
+                            <button class="control-btn active" onclick="toggleRegion('all', '544')" aria-pressed="true">全部地区</button>
+                            <button class="control-btn" onclick="toggleRegion('tier1', '544')" aria-pressed="false">一线城市</button>
+                            <button class="control-btn" onclick="toggleRegion('tier2', '544')" aria-pressed="false">二线城市</button>
+                            <button class="control-btn" onclick="toggleRegion('other', '544')" aria-pressed="false">其他地区</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 数据修改选项 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">📝</span>数据修改
+                        </div>
+                        <div class="control-options" role="group" aria-label="数据修改选项">
+                            <button class="control-btn" onclick="openDataEditor('544')" aria-label="打开数据编辑器">编辑数据</button>
+                            <button class="control-btn" onclick="resetData('544')" aria-label="重置数据到初始值">重置数据</button>
+                            <button class="control-btn" onclick="simulateSales('544')" aria-label="模拟销售数据">模拟销售</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 颜色自定义设置 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">🎨</span>颜色设置
+                        </div>
+                        <div class="control-options" role="group" aria-label="颜色设置选项">
+                            <button class="control-btn" onclick="openColorPicker('544')" aria-label="打开颜色选择器">自定义颜色</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 子图显示控制 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">👁️</span>子图显示
+                        </div>
+                        <div class="control-options">
+                            <label class="switch">
+                                <input type="checkbox" id="toggleSubplots544" onchange="toggleSubplots('544', this.checked)" aria-describedby="subplot-label-544">
+                                <span class="slider round"></span>
+                            </label>
+                            <span class="switch-label" id="subplot-label-544">显示子图</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 图表配置参数调整 -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span aria-hidden="true">⚙️</span>图表配置
+                        </div>
+                        <div class="control-options" role="group" aria-label="图表配置选项">
+                            <button class="control-btn active" onclick="toggleViewMode('combined', '544')" aria-pressed="true">组合视图</button>
+                            <button class="control-btn" onclick="toggleViewMode('separate', '544')" aria-pressed="false">分离视图</button>
+                            <button class="control-btn" onclick="toggleViewMode('stacked', '544')" aria-pressed="false">堆叠视图</button>
+                            <button class="control-btn" onclick="exportChart('544')" aria-label="导出图表数据">导出数据</button>
+                            <button class="control-btn" onclick="clearChartState('544')" aria-label="清除图表状态">清除状态</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            
+            <div class="analysis-section" role="region" aria-labelledby="analysis-544">
+                <h3 class="analysis-title" id="analysis-544">
+                    🚗 分析结论
+                </h3>
+                <div class="analysis-content">
+                    <div class="analysis-point">
+                        <strong>月度趋势：</strong>1月销售额最高(2150亿元)，2月最低(1050亿元)，可能与春节假期和季节性消费习惯相关。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>区域表现：</strong>北京销量领先(83775辆)，一线城市销量明显高于二线城市，体现了经济发展水平对汽车消费的影响。
+                    </div>
+                    <div class="analysis-point">
+                        <strong>市场特征：</strong>上半年销售呈现V型走势，春节后逐步回升，6月趋于稳定，反映了汽车市场的季节性规律。
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Data Editor Modal -->
+    <div class="modal-overlay" id="dataEditorModal" role="dialog" aria-modal="true" aria-labelledby="data-editor-title">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h3 id="data-editor-title">📝 数据编辑器</h3>
+                <button class="modal-close" onclick="closeDataEditor()" aria-label="关闭数据编辑器">✖</button>
+            </header>
+            <main class="modal-body">
+                <div id="dataEditorContent"></div>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-primary" onclick="saveDataChanges()">保存修改</button>
+                <button class="btn btn-secondary" onclick="closeDataEditor()">取消</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Color Picker Modal -->
+    <div class="modal-overlay" id="colorPickerModal" role="dialog" aria-modal="true" aria-labelledby="color-picker-title">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h3 id="color-picker-title">🎨 颜色选择器</h3>
+                <button class="modal-close" onclick="closeColorPicker()" aria-label="关闭颜色选择器">✖</button>
+            </header>
+            <main class="modal-body">
+                <div id="colorPickerContent"></div>
+            </main>
+            <footer class="modal-footer">
+                <button class="btn btn-primary" onclick="applyColorChanges()">应用颜色</button>
+                <button class="btn btn-secondary" onclick="closeColorPicker()">取消</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="optimized_visualization.js"></script>
+</body>
+</html>

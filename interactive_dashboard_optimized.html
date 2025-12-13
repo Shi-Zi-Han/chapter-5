@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交互式数据可视化平台 - 基于第5章实例 (完整优化版)</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Plotly JS -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #f72585;
+            --success-color: #4cc9f0;
+            --warning-color: #f8961e;
+            --light-bg: #f8f9fa;
+            --dark-bg: #212529;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-area {
+            padding: 2rem;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* 图表-控件并排布局 */
+        .chart-section {
+            margin-bottom: 3rem;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .chart-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .section-header {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .chart-content-row {
+            display: flex;
+            min-height: 500px;
+        }
+
+        .chart-area {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .controls-panel {
+            width: 380px;
+            background: var(--light-bg);
+            border-left: 1px solid var(--border-color);
+            padding: 1.5rem;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .control-group {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .control-group:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-group h6 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .control-group h6 i {
+            margin-right: 0.5rem;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(67, 97, 238, 0.3);
+            color: white;
+        }
+
+        .btn-outline-gradient {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-outline-gradient:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* 新增样式 */
+        .chart-toolbar {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 100;
+            display: flex;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+        }
+
+        .chart-toolbar button {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+            margin: 2px;
+        }
+
+        .chart-toolbar button:hover {
+            background: var(--light-bg);
+            transform: translateY(-1px);
+        }
+
+        .chart-toolbar button.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 季度筛选样式 */
+        .quarter-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .quarter-btn {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quarter-btn:hover {
+            background: var(--light-bg);
+        }
+
+        .quarter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* 图表切换标签页 */
+        .chart-type-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .chart-type-tab {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .chart-type-tab:hover {
+            background: var(--light-bg);
+        }
+
+        .chart-type-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* 分享功能样式 */
+        .share-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .share-modal.show {
+            display: flex;
+        }
+
+        .share-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 1rem auto;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+        }
+
+        /* 数据表格样式 */
+        .data-table-container {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .data-table {
+            width: 100%;
+            font-size: 0.85rem;
+        }
+
+        .data-table th {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .data-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* 高级筛选器 */
+        .advanced-filter {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .range-slider-container {
+            margin: 1rem 0;
+        }
+
+        .range-values {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--dark-bg);
+            margin-top: 0.5rem;
+        }
+
+        /* 加载动画 */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            border-radius: 12px;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* 多子图网格布局 */
+        .multi-chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .sub-chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            min-height: 350px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .chart-content-row {
+                flex-direction: column;
+            }
+            
+            .controls-panel {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+                max-height: none;
+            }
+            
+            .chart-area {
+                min-height: 400px;
+            }
+            
+            .multi-chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 1rem;
+            }
+            
+            .chart-area {
+                padding: 1rem;
+            }
+            
+            .controls-panel {
+                padding: 1rem;
+            }
+            
+            .control-group {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-0">
+                        <i class="bi bi-graph-up-arrow me-3"></i>
+                        交互式数据可视化平台
+                    </h1>
+                    <p class="lead mb-0 mt-2">基于第5章Matplotlib子图实例的交互式实现 - 完整优化版</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span class="badge bg-success me-2">
+                        <i class="bi bi-check-circle me-1"></i>完整优化版
+                    </span>
+                    <span class="badge bg-info">
+                        <i class="bi bi-layers me-1"></i>v5.0
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <div class="container-fluid">
+            <div class="content-area">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>完整展示：</strong>基于第5章Matplotlib子图实例的完整交互式实现，包含5.1.2、5.1.4、5.2.2、5.3.3、5.4.4章节的所有实例。
+                </div>
+
+                <!-- Section 5.1.2: 产品销售分析 -->
+                <div class="chart-section">
+                    <div class="section-header">
+                        <i class="bi bi-cart3 me-2"></i>5.1.2 实例1：某工厂产品A与产品B去年的销售额分析
+                    </div>
+                    <div class="chart-content-row">
+                        <div class="chart-area">
+                            <div class="chart-toolbar">
+                                <button onclick="toggleFullscreen('chart512')" title="全屏">
+                                    <i class="bi bi-fullscreen"></i>
+                                </button>
+                                <button onclick="downloadChart('chart512')" title="下载PNG">
+                                    <i class="bi bi-download"></i>
+                                </button>
+                                <button onclick="exportChartData('chart512')" title="导出CSV">
+                                    <i class="bi bi-file-earmark-csv"></i>
+                                </button>
+                                <button onclick="shareChart('chart512')" title="分享">
+                                    <i class="bi bi-share"></i>
+                                </button>
+                                <button onclick="toggleZoom('chart512')" title="缩放">
+                                    <i class="bi bi-zoom-in"></i>
+                                </button>
+                                <button onclick="resetChart('chart512')" title="重置">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+                            <div class="chart-container">
+                                <div class="loading-overlay" id="loading-512">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                </div>
+                                <div id="chart512"></div>
+                            </div>
+                        </div>
+                        <div class="controls-panel">
+                            <!-- 数据筛选 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-funnel"></i>数据筛选</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">季度快速筛选</label>
+                                    <div class="quarter-filter">
+                                        <button class="quarter-btn" onclick="selectQuarter('Q1', '512')">Q1(1-3月)</button>
+                                        <button class="quarter-btn" onclick="selectQuarter('Q2', '512')">Q2(4-6月)</button>
+                                        <button class="quarter-btn" onclick="selectQuarter('Q3', '512')">Q3(7-9月)</button>
+                                        <button class="quarter-btn" onclick="selectQuarter('Q4', '512')">Q4(10-12月)</button>
+                                        <button class="quarter-btn" onclick="selectQuarter('ALL', '512')">全年</button>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">月份筛选</label>
+                                    <select class="form-select" id="months-512" multiple onchange="updateChart512()" size="6">
+                                        <option value="1月" selected>1月</option>
+                                        <option value="2月" selected>2月</option>
+                                        <option value="3月" selected>3月</option>
+                                        <option value="4月" selected>4月</option>
+                                        <option value="5月" selected>5月</option>
+                                        <option value="6月" selected>6月</option>
+                                        <option value="7月" selected>7月</option>
+                                        <option value="8月" selected>8月</option>
+                                        <option value="9月" selected>9月</option>
+                                        <option value="10月" selected>10月</option>
+                                        <option value="11月" selected>11月</option>
+                                        <option value="12月" selected>12月</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 显示控制 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-eye"></i>显示设置</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">图表类型</label>
+                                    <div class="chart-type-tabs">
+                                        <button class="chart-type-tab active" onclick="switchChartType('line', '512')">折线图</button>
+                                        <button class="chart-type-tab" onclick="switchChartType('bar', '512')">柱状图</button>
+                                        <button class="chart-type-tab" onclick="switchChartType('pie', '512')">饼图</button>
+                                        <button class="chart-type-tab" onclick="switchChartType('area', '512')">面积图</button>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="showA-512" checked onchange="updateChart512()">
+                                        <label class="form-check-label" for="showA-512">
+                                            显示产品A
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="showB-512" checked onchange="updateChart512()">
+                                        <label class="form-check-label" for="showB-512">
+                                            显示产品B
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">数据点标签</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="showLabels-512" checked onchange="updateChart512()">
+                                        <label class="form-check-label" for="showLabels-512">
+                                            显示数值标签
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 高级筛选 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-sliders"></i>高级筛选</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">销售额范围 (亿元)</label>
+                                    <div class="range-slider-container">
+                                        <input type="range" class="form-range" id="salesRange-512" min="10" max="50" value="50" oninput="updateRangeDisplay('512')" onchange="updateChart512()">
+                                        <div class="range-values">
+                                            <span>10</span>
+                                            <span id="rangeValue-512">50</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 操作按钮 -->
+                            <button class="btn-gradient mb-2" onclick="updateChart512()">
+                                <i class="bi bi-arrow-clockwise me-2"></i>应用筛选
+                            </button>
+                            <button class="btn-outline-gradient" onclick="exportChart('chart512')">
+                                <i class="bi bi-download me-2"></i>导出图表
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5.1.4: 养猫养狗人群比例分析 -->
+                <div class="chart-section">
+                    <div class="section-header">
+                        <i class="bi bi-emoji-smile me-2"></i>5.1.4 实例2：部分国家养猫与养狗人群比例分析
+                    </div>
+                    <div class="chart-content-row">
+                        <div class="chart-area">
+                            <div class="chart-toolbar">
+                                <button onclick="toggleFullscreen('chart514')" title="全屏">
+                                    <i class="bi bi-fullscreen"></i>
+                                </button>
+                                <button onclick="downloadChart('chart514')" title="下载">
+                                    <i class="bi bi-download"></i>
+                                </button>
+                                <button onclick="resetChart('chart514')" title="重置">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+                            <div class="chart-container">
+                                <div class="loading-overlay" id="loading-514">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                </div>
+                                <div class="multi-chart-grid">
+                                    <div id="chart514-cats"></div>
+                                    <div id="chart514-dogs"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="controls-panel">
+                            <!-- 国家筛选 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-globe"></i>国家筛选</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">选择国家</label>
+                                    <select class="form-select" id="countries-514" multiple onchange="updateChart514()" size="8">
+                                        <option value="中国" selected>中国</option>
+                                        <option value="加拿大" selected>加拿大</option>
+                                        <option value="巴西" selected>巴西</option>
+                                        <option value="澳大利亚" selected>澳大利亚</option>
+                                        <option value="日本" selected>日本</option>
+                                        <option value="墨西哥" selected>墨西哥</option>
+                                        <option value="俄罗斯" selected>俄罗斯</option>
+                                        <option value="韩国" selected>韩国</option>
+                                        <option value="瑞士" selected>瑞士</option>
+                                        <option value="土耳其" selected>土耳其</option>
+                                        <option value="英国" selected>英国</option>
+                                        <option value="美国" selected>美国</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 显示控制 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-eye"></i>显示设置</h6>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="showCats-514" checked onchange="updateChart514()">
+                                        <label class="form-check-label" for="showCats-514">
+                                            显示养猫比例
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="showDogs-514" checked onchange="updateChart514()">
+                                        <label class="form-check-label" for="showDogs-514">
+                                            显示养狗比例
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 操作按钮 -->
+                            <button class="btn-gradient mb-2" onclick="updateChart514()">
+                                <i class="bi bi-arrow-clockwise me-2"></i>更新图表
+                            </button>
+                            <button class="btn-outline-gradient" onclick="exportChart('chart514')">
+                                <i class="bi bi-download me-2"></i>导出图表
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5.2.2: 抖音用户分析 -->
+                <div class="chart-section">
+                    <div class="section-header">
+                        <i class="bi bi-music-note-beamed me-2"></i>5.2.2 实例3：2017年与2018年抖音用户分析
+                    </div>
+                    <div class="chart-content-row">
+                        <div class="chart-area">
+                            <div class="chart-toolbar">
+                                <button onclick="toggleFullscreen('chart522')" title="全屏">
+                                    <i class="bi bi-fullscreen"></i>
+                                </button>
+                                <button onclick="downloadChart('chart522')" title="下载">
+                                    <i class="bi bi-download"></i>
+                                </button>
+                                <button onclick="resetChart('chart522')" title="重置">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+                            <div class="chart-container">
+                                <div class="loading-overlay" id="loading-522">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                </div>
+                                <div id="chart522"></div>
+                            </div>
+                        </div>
+                        <div class="controls-panel">
+                            <!-- 数据筛选 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-funnel"></i>数据筛选</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">城市级别</label>
+                                    <select class="form-select" id="citytypes-522" multiple onchange="updateChart522()" size="5">
+                                        <option value="一线城市" selected>一线城市</option>
+                                        <option value="二线城市" selected>二线城市</option>
+                                        <option value="三线城市" selected>三线城市</option>
+                                        <option value="四线及以外" selected>四线及以外</option>
+                                        <option value="其他国家及地区" selected>其他国家及地区</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 显示控制 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-eye"></i>显示设置</h6>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="showGrowth-522" checked onchange="updateChart522()">
+                                        <label class="form-check-label" for="showGrowth-522">
+                                            显示增长倍数
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="show2017-522" checked onchange="updateChart522()">
+                                        <label class="form-check-label" for="show2017-522">
+                                            显示2017年分布
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="show2018-522" checked onchange="updateChart522()">
+                                        <label class="form-check-label" for="show2018-522">
+                                            显示2018年分布
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 操作按钮 -->
+                            <button class="btn-gradient mb-2" onclick="updateChart522()">
+                                <i class="bi bi-arrow-clockwise me-2"></i>更新分析
+                            </button>
+                            <button class="btn-outline-gradient" onclick="exportChart('chart522')">
+                                <i class="bi bi-download me-2"></i>导出图表
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5.3.3: 气象数据 -->
+                <div class="chart-section">
+                    <div class="section-header">
+                        <i class="bi bi-cloud-sun me-2"></i>5.3.3 实例4：某地区全年平均气温与降水量、蒸发量的关系
+                    </div>
+                    <div class="chart-content-row">
+                        <div class="chart-area">
+                            <div class="chart-toolbar">
+                                <button onclick="toggleFullscreen('chart533')" title="全屏">
+                                    <i class="bi bi-fullscreen"></i>
+                                </button>
+                                <button onclick="downloadChart('chart533')" title="下载">
+                                    <i class="bi bi-download"></i>
+                                </button>
+                                <button onclick="resetChart('chart533')" title="重置">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+                            <div class="chart-container">
+                                <div class="loading-overlay" id="loading-533">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                </div>
+                                <div id="chart533"></div>
+                            </div>
+                        </div>
+                        <div class="controls-panel">
+                            <!-- 数据显示控制 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-toggle2-on"></i>数据显示</h6>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="show-evaporation-533" checked onchange="updateChart533()">
+                                        <label class="form-check-label" for="show-evaporation-533">
+                                            显示蒸发量
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="show-precipitation-533" checked onchange="updateChart533()">
+                                        <label class="form-check-label" for="show-precipitation-533">
+                                            显示降水量
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="show-temperature-533" checked onchange="updateChart533()">
+                                        <label class="form-check-label" for="show-temperature-533">
+                                            显示气温
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 操作按钮 -->
+                            <button class="btn-gradient mb-2" onclick="updateChart533()">
+                                <i class="bi bi-arrow-clockwise me-2"></i>更新分析
+                            </button>
+                            <button class="btn-outline-gradient" onclick="exportChart('chart533')">
+                                <i class="bi bi-download me-2"></i>导出图表
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5.4.4: 汽车销售 -->
+                <div class="chart-section">
+                    <div class="section-header">
+                        <i class="bi bi-car-front me-2"></i>5.4.4 实例5：2018年上半年某品牌汽车销售情况
+                    </div>
+                    <div class="chart-content-row">
+                        <div class="chart-area">
+                            <div class="chart-toolbar">
+                                <button onclick="toggleFullscreen('chart544')" title="全屏">
+                                    <i class="bi bi-fullscreen"></i>
+                                </button>
+                                <button onclick="downloadChart('chart544')" title="下载">
+                                    <i class="bi bi-download"></i>
+                                </button>
+                                <button onclick="resetChart('chart544')" title="重置">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+                            <div class="chart-container">
+                                <div class="loading-overlay" id="loading-544">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                </div>
+                                <div class="multi-chart-grid">
+                                    <div id="chart544-monthly"></div>
+                                    <div id="chart544-cities"></div>
+                                    <div id="chart544-stack" style="grid-column: 1 / -1;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="controls-panel">
+                            <!-- 数据筛选 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-funnel"></i>数据筛选</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">月份筛选</label>
+                                    <select class="form-select" id="months-544" multiple onchange="updateChart544()" size="6">
+                                        <option value="1月" selected>1月</option>
+                                        <option value="2月" selected>2月</option>
+                                        <option value="3月" selected>3月</option>
+                                        <option value="4月" selected>4月</option>
+                                        <option value="5月" selected>5月</option>
+                                        <option value="6月" selected>6月</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">城市筛选</label>
+                                    <select class="form-select" id="cities-544" multiple onchange="updateChart544()" size="6">
+                                        <option value="北京" selected>北京</option>
+                                        <option value="上海" selected>上海</option>
+                                        <option value="广州" selected>广州</option>
+                                        <option value="深圳" selected>深圳</option>
+                                        <option value="浙江" selected>浙江</option>
+                                        <option value="山东" selected>山东</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 显示控制 -->
+                            <div class="control-group">
+                                <h6><i class="bi bi-eye"></i>显示设置</h6>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="showMonthly-544" checked onchange="updateChart544()">
+                                        <label class="form-check-label" for="showMonthly-544">
+                                            显示月度销售额
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="showCities-544" checked onchange="updateChart544()">
+                                        <label class="form-check-label" for="showCities-544">
+                                            显示分公司销量
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="showStack-544" checked onchange="updateChart544()">
+                                        <label class="form-check-label" for="showStack-544">
+                                            显示堆叠图
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 操作按钮 -->
+                            <button class="btn-gradient mb-2" onclick="updateChart544()">
+                                <i class="bi bi-arrow-clockwise me-2"></i>更新分析
+                            </button>
+                            <button class="btn-outline-gradient" onclick="exportChart('chart544')">
+                                <i class="bi bi-download me-2"></i>导出图表
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 分享模态框 -->
+    <div class="share-modal" id="shareModal">
+        <div class="share-content">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">分享图表</h5>
+                <button class="btn-close" onclick="closeShareModal()"></button>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">分享链接</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="shareLink" readonly>
+                    <button class="btn btn-outline-primary" onclick="copyShareLink()">
+                        <i class="bi bi-clipboard"></i> 复制
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">二维码</label>
+                <div class="qr-code" id="qrCode">
+                    <i class="bi bi-qr-code" style="font-size: 3rem; color: var(--border-color);"></i>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2">
+                <button class="btn btn-primary" onclick="shareToWeChat()">
+                    <i class="bi bi-wechat"></i> 分享到微信
+                </button>
+                <button class="btn btn-success" onclick="shareToWeibo()">
+                    <i class="bi bi-sina-weibo"></i> 分享到微博
+                </button>
+                <button class="btn btn-info" onclick="shareToQQ()">
+                    <i class="bi bi-tencent-qq"></i> 分享到QQ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Main JavaScript -->
+    <script>
+        // Global variables
+        let chartConfigs = {};
+        let filterData = {};
+        let currentChartTypes = {
+            'chart512': 'line',
+            'chart514': 'bar',
+            'chart522': 'bar',
+            'chart533': 'combo',
+            'chart544': 'multiple'
+        };
+        let zoomStates = {};
+        let chartData = {};
+
+        // Sample data from Jupyter Notebook
+        const sampleData = {
+            product_sales: {
+                months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                productA: [20, 28, 23, 16, 29, 36, 39, 33, 31, 19, 21, 25],
+                productB: [17, 22, 39, 26, 35, 23, 25, 27, 29, 38, 28, 20]
+            },
+            pets_data: {
+                countries: ['中国', '加拿大', '巴西', '澳大利亚', '日本', '墨西哥', '俄罗斯', '韩国', '瑞士', '土耳其', '英国', '美国'],
+                cats_percent: [19, 33, 28, 29, 14, 24, 57, 6, 26, 15, 27, 39],
+                dogs_percent: [25, 33, 58, 39, 15, 64, 29, 23, 22, 11, 27, 50]
+            },
+            douyin_data: {
+                city_types: ['一线城市', '二线城市', '三线城市', '四线及以外', '其他国家及地区'],
+                growth_2017: [21, 35, 22, 19, 3],
+                growth_2018: [13, 32, 27, 27, 1],
+                growth_multiple: [51, 73, 99, 132, 45]
+            },
+            weather_data: {
+                months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                temperature: [2.0, 2.2, 3.3, 4.5, 6.3, 10.2, 20.3, 33.4, 23.0, 16.5, 12.0, 6.2],
+                precipitation: [2.6, 5.9, 9.0, 26.4, 28.7, 70.7, 175.6, 182.2, 48.7, 18.8, 6.0, 2.3],
+                evaporation: [2.0, 4.9, 7.0, 23.2, 25.6, 76.7, 135.6, 162.2, 32.6, 20.0, 6.4, 3.3]
+            },
+            car_sales: {
+                months: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                monthly_sales: [2150, 1050, 1560, 1480, 1530, 1490],
+                cities: ['北京', '上海', '广州', '深圳', '浙江', '山东'],
+                city_sales: [83775, 62860, 59176, 64205, 48671, 39968]
+            }
+        };
+
+        // Initialize all charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAllCharts();
+        });
+
+        // Initialize all charts
+        function initializeAllCharts() {
+            initializeChart512();
+            initializeChart514();
+            initializeChart522();
+            initializeChart533();
+            initializeChart544();
+        }
+
+        // Initialize Chart 5.1.2 - 产品销售分析
+        function initializeChart512() {
+            const data = sampleData.product_sales;
+            
+            const productTrace1 = {
+                x: data.months,
+                y: data.productA,
+                type: 'scatter',
+                mode: 'lines+markers+text',
+                name: '产品A',
+                line: {color: 'magenta', width: 2, dash: 'dash'},
+                marker: {size: 5, symbol: 'circle'},
+                text: data.productA,
+                textposition: 'top center',
+                textfont: {size: 10}
+            };
+            
+            const productTrace2 = {
+                x: data.months,
+                y: data.productB,
+                type: 'scatter',
+                mode: 'lines+markers+text',
+                name: '产品B',
+                line: {color: 'green', width: 2, dash: 'dash'},
+                marker: {size: 5, symbol: 'circle'},
+                text: data.productB,
+                textposition: 'top center',
+                textfont: {size: 10}
+            };
+            
+            const layout = {
+                title: '产品A与产品B的销售额',
+                xaxis: {title: '月份'},
+                yaxis: {title: '销售额(亿元)', range: [10, 45]},
+                template: 'plotly_white',
+                showlegend: true,
+                hovermode: 'closest'
+            };
+            
+            Plotly.newPlot('chart512', [productTrace1, productTrace2], layout);
+        }
+
+        // Update Chart 5.1.2
+        function updateChart512() {
+            const selectedMonths = Array.from(document.getElementById('months-512').selectedOptions).map(option => option.value);
+            const showA = document.getElementById('showA-512').checked;
+            const showB = document.getElementById('showB-512').checked;
+            const chartType = document.getElementById('charttype-512').value;
+            
+            showLoading('512');
+            
+            setTimeout(() => {
+                const data = sampleData.product_sales;
+                
+                if (chartType === 'line') {
+                    // 折线图模式
+                    const traces = [];
+                    
+                    if (showA) {
+                        const filteredMonths = data.months.filter((month, index) => selectedMonths.includes(month));
+                        const filteredDataA = filteredMonths.map((month, index) => {
+                            const originalIndex = data.months.indexOf(month);
+                            return data.productA[originalIndex];
+                        });
+                        
+                        traces.push({
+                            x: filteredMonths,
+                            y: filteredDataA,
+                            type: 'scatter',
+                            mode: 'lines+markers+text',
+                            name: '产品A',
+                            line: {color: 'magenta', width: 2, dash: 'dash'},
+                            marker: {size: 5, symbol: 'circle'},
+                            text: filteredDataA,
+                            textposition: 'top center',
+                            textfont: {size: 10}
+                        });
+                    }
+                    
+                    if (showB) {
+                        const filteredMonths = data.months.filter((month, index) => selectedMonths.includes(month));
+                        const filteredDataB = filteredMonths.map((month, index) => {
+                            const originalIndex = data.months.indexOf(month);
+                            return data.productB[originalIndex];
+                        });
+                        
+                        traces.push({
+                            x: filteredMonths,
+                            y: filteredDataB,
+                            type: 'scatter',
+                            mode: 'lines+markers+text',
+                            name: '产品B',
+                            line: {color: 'green', width: 2, dash: 'dash'},
+                            marker: {size: 5, symbol: 'circle'},
+                            text: filteredDataB,
+                            textposition: 'top center',
+                            textfont: {size: 10}
+                        });
+                    }
+                    
+                    const layout = {
+                        title: '产品A与产品B的销售额',
+                        xaxis: {title: '月份'},
+                        yaxis: {title: '销售额(亿元)', range: [10, 45]},
+                        template: 'plotly_white',
+                        showlegend: true,
+                        hovermode: 'closest'
+                    };
+                    
+                    Plotly.react('chart512', traces, layout);
+                } else {
+                    // 饼图模式 - 显示产品A
+                    const filteredMonths = data.months.filter((month, index) => selectedMonths.includes(month));
+                    const filteredDataA = filteredMonths.map((month, index) => {
+                        const originalIndex = data.months.indexOf(month);
+                        return data.productA[originalIndex];
+                    });
+                    
+                    const trace = {
+                        labels: filteredMonths,
+                        values: filteredDataA,
+                        type: 'pie',
+                        name: '产品A销售额',
+                        hole: 0.5,
+                        textinfo: 'percent+label',
+                        textposition: 'outside',
+                        marker: {
+                            colors: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57', '#DDA0DD', 
+                                   '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B739', '#52B788']
+                        }
+                    };
+                    
+                    const layout = {
+                        title: '产品A的销售额分布',
+                        template: 'plotly_white',
+                        showlegend: true,
+                        hovermode: 'closest'
+                    };
+                    
+                    Plotly.react('chart512', [trace], layout);
+                }
+                
+                hideLoading('512');
+                showNotification('产品销售图表已更新', 'success');
+            }, 500);
+        }
+
+        // Initialize Chart 5.1.4 - 养猫养狗人群比例分析
+        function initializeChart514() {
+            const data = sampleData.pets_data;
+            
+            // 养猫比例图
+            const catsTrace = {
+                x: data.cats_percent,
+                y: data.countries,
+                type: 'bar',
+                orientation: 'h',
+                name: '养猫比例',
+                marker: {color: '#FFA500'},
+                text: data.cats_percent.map(val => val + '%'),
+                textposition: 'outside'
+            };
+            
+            const catsLayout = {
+                title: '部分国家养猫人群的比例',
+                xaxis: {title: '人群比例(%)'},
+                yaxis: {title: ''},
+                template: 'plotly_white',
+                margin: {l: 100, r: 50, t: 50, b: 50}
+            };
+            
+            Plotly.newPlot('chart514-cats', [catsTrace], catsLayout);
+            
+            // 养狗比例图
+            const dogsTrace = {
+                x: data.dogs_percent,
+                y: data.countries,
+                type: 'bar',
+                orientation: 'h',
+                name: '养狗比例',
+                marker: {color: '#20B2AA'},
+                text: data.dogs_percent.map(val => val + '%'),
+                textposition: 'outside'
+            };
+            
+            const dogsLayout = {
+                title: '部分国家养狗人群的比例',
+                xaxis: {title: '人群比例(%)'},
+                yaxis: {title: ''},
+                template: 'plotly_white',
+                margin: {l: 100, r: 50, t: 50, b: 50}
+            };
+            
+            Plotly.newPlot('chart514-dogs', [dogsTrace], dogsLayout);
+        }
+
+        // Update Chart 5.1.4
+        function updateChart514() {
+            const selectedCountries = Array.from(document.getElementById('countries-514').selectedOptions).map(option => option.value);
+            const showCats = document.getElementById('showCats-514').checked;
+            const showDogs = document.getElementById('showDogs-514').checked;
+            
+            showLoading('514');
+            
+            setTimeout(() => {
+                const data = sampleData.pets_data;
+                
+                // 过滤数据
+                const filteredIndices = data.countries
+                    .map((country, index) => selectedCountries.includes(country) ? index : -1)
+                    .filter(index => index !== -1);
+                
+                const filteredCountries = filteredIndices.map(index => data.countries[index]);
+                const filteredCatsPercent = filteredIndices.map(index => data.cats_percent[index]);
+                const filteredDogsPercent = filteredIndices.map(index => data.dogs_percent[index]);
+                
+                // 更新养猫比例图
+                if (showCats) {
+                    const catsTrace = {
+                        x: filteredCatsPercent,
+                        y: filteredCountries,
+                        type: 'bar',
+                        orientation: 'h',
+                        name: '养猫比例',
+                        marker: {color: '#FFA500'},
+                        text: filteredCatsPercent.map(val => val + '%'),
+                        textposition: 'outside'
+                    };
+                    
+                    const catsLayout = {
+                        title: '部分国家养猫人群的比例',
+                        xaxis: {title: '人群比例(%)'},
+                        yaxis: {title: ''},
+                        template: 'plotly_white',
+                        margin: {l: 100, r: 50, t: 50, b: 50}
+                    };
+                    
+                    Plotly.react('chart514-cats', [catsTrace], catsLayout);
+                } else {
+                    Plotly.purge('chart514-cats');
+                }
+                
+                // 更新养狗比例图
+                if (showDogs) {
+                    const dogsTrace = {
+                        x: filteredDogsPercent,
+                        y: filteredCountries,
+                        type: 'bar',
+                        orientation: 'h',
+                        name: '养狗比例',
+                        marker: {color: '#20B2AA'},
+                        text: filteredDogsPercent.map(val => val + '%'),
+                        textposition: 'outside'
+                    };
+                    
+                    const dogsLayout = {
+                        title: '部分国家养狗人群的比例',
+                        xaxis: {title: '人群比例(%)'},
+                        yaxis: {title: ''},
+                        template: 'plotly_white',
+                        margin: {l: 100, r: 50, t: 50, b: 50}
+                    };
+                    
+                    Plotly.react('chart514-dogs', [dogsTrace], dogsLayout);
+                } else {
+                    Plotly.purge('chart514-dogs');
+                }
+                
+                hideLoading('514');
+                showNotification('养猫养狗数据已更新', 'success');
+            }, 500);
+        }
+
+        // Initialize Chart 5.2.2 - 抖音用户分析
+        function initializeChart522() {
+            const data = sampleData.douyin_data;
+            
+            // 创建多子图布局
+            const layout = {
+                title: '2017年与2018年抖音用户分析',
+                template: 'plotly_white',
+                grid: {rows: 3, columns: 2, pattern: 'independent'},
+                showlegend: false,
+                margin: {l: 50, r: 50, t: 80, b: 50},
+                height: 800
+            };
+            
+            // 增长倍数柱状图
+            const growthTrace = {
+                x: data.city_types,
+                y: data.growth_multiple,
+                type: 'bar',
+                marker: {color: '#20B2AA'},
+                text: data.growth_multiple,
+                textposition: 'outside',
+                xaxis: 'x1',
+                yaxis: 'y1'
+            };
+            
+            // 2017年饼图
+            const pie2017Trace = {
+                labels: data.city_types,
+                values: data.growth_2017,
+                type: 'pie',
+                title: '2017年抖音用户地区分布的比例',
+                domain: {row: 2, column: 0},
+                marker: {
+                    colors: ['#2F4F4F', '#FF0000', '#A9A9A9', '#FFD700', '#B0C4DE']
+                }
+            };
+            
+            // 2018年饼图
+            const pie2018Trace = {
+                labels: data.city_types,
+                values: data.growth_2018,
+                type: 'pie',
+                title: '2018年抖音用户地区分布的比例',
+                domain: {row: 2, column: 1},
+                marker: {
+                    colors: ['#2F4F4F', '#FF0000', '#A9A9A9', '#FFD700', '#B0C4DE']
+                }
+            };
+            
+            // 使用Plotly.js的subplot功能
+            const traces = [growthTrace];
+            
+            const growthLayout = {
+                title: '抖音2018vs2017人群增长倍数',
+                xaxis: {title: ''},
+                yaxis: {title: '增长倍数'},
+                template: 'plotly_white',
+                height: 400
+            };
+            
+            Plotly.newPlot('chart522', traces, growthLayout);
+            
+            // 添加平均线
+            setTimeout(() => {
+                const average = 75;
+                const avgLine = {
+                    type: 'line',
+                    x0: -0.5,
+                    x1: 4.5,
+                    y0: average,
+                    y1: average,
+                    line: {
+                        color: 'gray',
+                        width: 1,
+                        dash: 'dash'
+                    }
+                };
+                
+                Plotly.relayout('chart522', {
+                    shapes: [avgLine]
+                });
+            }, 100);
+        }
+
+        // Update Chart 5.2.2
+        function updateChart522() {
+            const selectedCityTypes = Array.from(document.getElementById('citytypes-522').selectedOptions).map(option => option.value);
+            const showGrowth = document.getElementById('showGrowth-522').checked;
+            const show2017 = document.getElementById('show2017-522').checked;
+            const show2018 = document.getElementById('show2018-522').checked;
+            
+            showLoading('522');
+            
+            setTimeout(() => {
+                const data = sampleData.douyin_data;
+                
+                // 过滤数据
+                const filteredIndices = data.city_types
+                    .map((city, index) => selectedCityTypes.includes(city) ? index : -1)
+                    .filter(index => index !== -1);
+                
+                const filteredCityTypes = filteredIndices.map(index => data.city_types[index]);
+                const filteredGrowth = filteredIndices.map(index => data.growth_multiple[index]);
+                const filtered2017 = filteredIndices.map(index => data.growth_2017[index]);
+                const filtered2018 = filteredIndices.map(index => data.growth_2018[index]);
+                
+                if (showGrowth) {
+                    const growthTrace = {
+                        x: filteredCityTypes,
+                        y: filteredGrowth,
+                        type: 'bar',
+                        marker: {color: '#20B2AA'},
+                        text: filteredGrowth,
+                        textposition: 'outside'
+                    };
+                    
+                    const growthLayout = {
+                        title: '抖音2018vs2017人群增长倍数',
+                        xaxis: {title: ''},
+                        yaxis: {title: '增长倍数'},
+                        template: 'plotly_white',
+                        height: 400
+                    };
+                    
+                    Plotly.react('chart522', [growthTrace], growthLayout);
+                    
+                    // 添加平均线
+                    const average = 75;
+                    setTimeout(() => {
+                        Plotly.relayout('chart522', {
+                            shapes: [{
+                                type: 'line',
+                                x0: -0.5,
+                                x1: filteredCityTypes.length - 0.5,
+                                y0: average,
+                                y1: average,
+                                line: {
+                                    color: 'gray',
+                                    width: 1,
+                                    dash: 'dash'
+                                }
+                            }]
+                        });
+                    }, 100);
+                }
+                
+                hideLoading('522');
+                showNotification('抖音用户分析已更新', 'success');
+            }, 500);
+        }
+
+        // Initialize Chart 5.3.3 - 气象数据
+        function initializeChart533() {
+            const weatherData = sampleData.weather_data;
+            
+            const evaporationTrace = {
+                x: weatherData.months,
+                y: weatherData.evaporation,
+                type: 'bar',
+                name: '蒸发量',
+                marker: {color: 'orange'}
+            };
+            
+            const precipitationTrace = {
+                x: weatherData.months,
+                y: weatherData.precipitation,
+                type: 'bar',
+                name: '降水量',
+                marker: {color: 'green'}
+            };
+            
+            const temperatureTrace = {
+                x: weatherData.months,
+                y: weatherData.temperature,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: '平均气温',
+                yaxis: 'y2',
+                line: {color: 'magenta', width: 3},
+                marker: {size: 8}
+            };
+            
+            const layout = {
+                title: '平均气温与降水量、蒸发量的关系',
+                xaxis: {title: '月份'},
+                yaxis: {title: '水量 (ml)'},
+                yaxis2: {
+                    title: '气温(°C)',
+                    overlaying: 'y',
+                    side: 'right'
+                },
+                template: 'plotly_white',
+                showlegend: true,
+                hovermode: 'closest',
+                barmode: 'stack'
+            };
+            
+            Plotly.newPlot('chart533', [evaporationTrace, precipitationTrace, temperatureTrace], layout);
+        }
+
+        // Update Chart 5.3.3
+        function updateChart533() {
+            const showEvaporation = document.getElementById('show-evaporation-533').checked;
+            const showPrecipitation = document.getElementById('show-precipitation-533').checked;
+            const showTemperature = document.getElementById('show-temperature-533').checked;
+            
+            showLoading('533');
+            
+            setTimeout(() => {
+                const weatherData = sampleData.weather_data;
+                const traces = [];
+                
+                if (showEvaporation) {
+                    traces.push({
+                        x: weatherData.months,
+                        y: weatherData.evaporation,
+                        type: 'bar',
+                        name: '蒸发量',
+                        marker: {color: 'orange'}
+                    });
+                }
+                
+                if (showPrecipitation) {
+                    traces.push({
+                        x: weatherData.months,
+                        y: weatherData.precipitation,
+                        type: 'bar',
+                        name: '降水量',
+                        marker: {color: 'green'}
+                    });
+                }
+                
+                if (showTemperature) {
+                    traces.push({
+                        x: weatherData.months,
+                        y: weatherData.temperature,
+                        type: 'scatter',
+                        mode: 'lines+markers',
+                        name: '平均气温',
+                        yaxis: 'y2',
+                        line: {color: 'magenta', width: 3},
+                        marker: {size: 8}
+                    });
+                }
+                
+                const layout = {
+                    title: '平均气温与降水量、蒸发量的关系',
+                    xaxis: {title: '月份'},
+                    template: 'plotly_white',
+                    showlegend: true,
+                    hovermode: 'closest',
+                    barmode: 'stack'
+                };
+                
+                if (showEvaporation || showPrecipitation) {
+                    layout.yaxis = {title: '水量 (ml)'};
+                }
+                
+                if (showTemperature) {
+                    layout.yaxis2 = {
+                        title: '气温(°C)',
+                        overlaying: 'y',
+                        side: 'right'
+                    };
+                }
+                
+                Plotly.react('chart533', traces, layout);
+                
+                hideLoading('533');
+                showNotification('气象数据图表已更新', 'success');
+            }, 800);
+        }
+
+        // Initialize Chart 5.4.4 - 汽车销售
+        function initializeChart544() {
+            const data = sampleData.car_sales;
+            
+            // 月度销售额柱状图
+            const monthlyTrace = {
+                x: data.months,
+                y: data.monthly_sales,
+                type: 'bar',
+                marker: {color: '#3299CC'},
+                name: '销售额'
+            };
+            
+            const monthlyLayout = {
+                title: '2018年上半年某品牌汽车的销售额',
+                xaxis: {title: ''},
+                yaxis: {title: '销售额(亿元)'},
+                template: 'plotly_white',
+                margin: {l: 50, r: 50, t: 80, b: 50},
+                height: 300
+            };
+            
+            Plotly.newPlot('chart544-monthly', [monthlyTrace], monthlyLayout);
+            
+            // 分公司销量折线图
+            const citiesTrace = {
+                x: data.cities,
+                y: data.city_sales,
+                type: 'scatter',
+                mode: 'lines+markers',
+                line: {color: 'magenta', width: 2, dash: 'dash'},
+                marker: {size: 8},
+                name: '销量'
+            };
+            
+            const citiesLayout = {
+                title: '分公司某品牌汽车的销量',
+                xaxis: {title: ''},
+                yaxis: {title: '销量(辆)'},
+                template: 'plotly_white',
+                margin: {l: 50, r: 50, t: 80, b: 50},
+                height: 300
+            };
+            
+            Plotly.newPlot('chart544-cities', [citiesTrace], citiesLayout);
+            
+            // 堆叠图
+            const stackTrace = {
+                x: data.cities,
+                y: data.city_sales,
+                type: 'scatter',
+                mode: 'none',
+                fill: 'tozeroy',
+                fillcolor: 'rgba(153, 153, 255, 0.6)',
+                name: '销量'
+            };
+            
+            const stackLayout = {
+                title: '分公司某品牌汽车的销量（堆叠图）',
+                xaxis: {title: '分公司'},
+                yaxis: {title: '销量(辆)'},
+                template: 'plotly_white',
+                margin: {l: 50, r: 50, t: 80, b: 50},
+                height: 300
+            };
+            
+            Plotly.newPlot('chart544-stack', [stackTrace], stackLayout);
+        }
+
+        // Update Chart 5.4.4
+        function updateChart544() {
+            const selectedMonths = Array.from(document.getElementById('months-544').selectedOptions).map(option => option.value);
+            const selectedCities = Array.from(document.getElementById('cities-544').selectedOptions).map(option => option.value);
+            const showMonthly = document.getElementById('showMonthly-544').checked;
+            const showCities = document.getElementById('showCities-544').checked;
+            const showStack = document.getElementById('showStack-544').checked;
+            
+            showLoading('544');
+            
+            setTimeout(() => {
+                const data = sampleData.car_sales;
+                
+                // 过滤月度数据
+                const filteredMonthIndices = data.months
+                    .map((month, index) => selectedMonths.includes(month) ? index : -1)
+                    .filter(index => index !== -1);
+                
+                const filteredMonths = filteredMonthIndices.map(index => data.months[index]);
+                const filteredMonthlySales = filteredMonthIndices.map(index => data.monthly_sales[index]);
+                
+                // 过滤城市数据
+                const filteredCityIndices = data.cities
+                    .map((city, index) => selectedCities.includes(city) ? index : -1)
+                    .filter(index => index !== -1);
+                
+                const filteredCities = filteredCityIndices.map(index => data.cities[index]);
+                const filteredCitySales = filteredCityIndices.map(index => data.city_sales[index]);
+                
+                // 更新月度销售额图
+                if (showMonthly) {
+                    const monthlyTrace = {
+                        x: filteredMonths,
+                        y: filteredMonthlySales,
+                        type: 'bar',
+                        marker: {color: '#3299CC'},
+                        name: '销售额'
+                    };
+                    
+                    const monthlyLayout = {
+                        title: '2018年上半年某品牌汽车的销售额',
+                        xaxis: {title: '月份'},
+                        yaxis: {title: '销售额(亿元)'},
+                        template: 'plotly_white',
+                        margin: {l: 50, r: 50, t: 80, b: 50},
+                        height: 300
+                    };
+                    
+                    Plotly.react('chart544-monthly', [monthlyTrace], monthlyLayout);
+                } else {
+                    Plotly.purge('chart544-monthly');
+                }
+                
+                // 更新分公司销量图
+                if (showCities) {
+                    const citiesTrace = {
+                        x: filteredCities,
+                        y: filteredCitySales,
+                        type: 'scatter',
+                        mode: 'lines+markers',
+                        line: {color: 'magenta', width: 2, dash: 'dash'},
+                        marker: {size: 8},
+                        name: '销量'
+                    };
+                    
+                    const citiesLayout = {
+                        title: '分公司某品牌汽车的销量',
+                        xaxis: {title: '分公司'},
+                        yaxis: {title: '销量(辆)'},
+                        template: 'plotly_white',
+                        margin: {l: 50, r: 50, t: 80, b: 50},
+                        height: 300
+                    };
+                    
+                    Plotly.react('chart544-cities', [citiesTrace], citiesLayout);
+                } else {
+                    Plotly.purge('chart544-cities');
+                }
+                
+                // 更新堆叠图
+                if (showStack) {
+                    const stackTrace = {
+                        x: filteredCities,
+                        y: filteredCitySales,
+                        type: 'scatter',
+                        mode: 'none',
+                        fill: 'tozeroy',
+                        fillcolor: 'rgba(153, 153, 255, 0.6)',
+                        name: '销量'
+                    };
+                    
+                    const stackLayout = {
+                        title: '分公司某品牌汽车的销量（堆叠图）',
+                        xaxis: {title: '分公司'},
+                        yaxis: {title: '销量(辆)'},
+                        template: 'plotly_white',
+                        margin: {l: 50, r: 50, t: 80, b: 50},
+                        height: 300
+                    };
+                    
+                    Plotly.react('chart544-stack', [stackTrace], stackLayout);
+                } else {
+                    Plotly.purge('chart544-stack');
+                }
+                
+                hideLoading('544');
+                showNotification('汽车销售数据已更新', 'success');
+            }, 500);
+        }
+
+        // Utility functions
+        function showLoading(chartId) {
+            document.getElementById(`loading-${chartId}`).classList.add('active');
+        }
+
+        function hideLoading(chartId) {
+            document.getElementById(`loading-${chartId}`).classList.remove('active');
+        }
+
+        function showNotification(message, type = 'info') {
+            const alertClass = {
+                'success': 'alert-success',
+                'error': 'alert-danger',
+                'warning': 'alert-warning',
+                'info': 'alert-info'
+            }[type] || 'alert-info';
+            
+            const notification = document.createElement('div');
+            notification.className = `notification alert ${alertClass} alert-dismissible fade show`;
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function toggleFullscreen(chartId) {
+            const element = document.getElementById(chartId);
+            if (element.requestFullscreen) {
+                element.requestFullscreen();
+            } else if (element.webkitRequestFullscreen) {
+                element.webkitRequestFullscreen();
+            } else if (element.msRequestFullscreen) {
+                element.msRequestFullscreen();
+            }
+        }
+
+        function downloadChart(chartId) {
+            Plotly.downloadImage(chartId, {
+                format: 'png',
+                width: 1200,
+                height: 800,
+                filename: `chart_${chartId}_${new Date().getTime()}`
+            });
+        }
+
+        function resetChart(chartId) {
+            switch(chartId) {
+                case 'chart512':
+                    initializeChart512();
+                    break;
+                case 'chart514':
+                    initializeChart514();
+                    break;
+                case 'chart522':
+                    initializeChart522();
+                    break;
+                case 'chart533':
+                    initializeChart533();
+                    break;
+                case 'chart544':
+                    initializeChart544();
+                    break;
+            }
+            showNotification('图表已重置', 'info');
+        }
+
+        function exportChart(chartId) {
+            downloadChart(chartId);
+        }
+    </script>
+</body>
+</html>
